@@ -2,14 +2,14 @@ export const METRIC_ORDER = [
   "temp",
   "rh",
   "aqi",
-  "pm1",
-  "pm25",
-  "pm4",
-  "pm10",
   "co2",
   "vocIndex",
   "noxIndex",
   "hcho",
+  "pm1",
+  "pm25",
+  "pm4",
+  "pm10",
 ] as const satisfies readonly string[];
 export type MetricKey = (typeof METRIC_ORDER)[number];
 

@@ -146,7 +146,7 @@ export const METRICS: Record<MetricKey, MetricConfig> = {
     label: "VOC Index",
     shortLabel: "VOC",
     unit: "",
-    decimals: 2,
+    decimals: 0,
     yDomain: ([min, max]) => [
       Math.floor(min * 2) / 2 - 0.5,
       Math.ceil(max * 2) / 2 + 0.5,
@@ -156,7 +156,7 @@ export const METRICS: Record<MetricKey, MetricConfig> = {
     label: "NOₓ Index",
     shortLabel: "NOₓ",
     unit: "",
-    decimals: 2,
+    decimals: 0,
     yDomain: ([min, max]) => [
       Math.floor(min * 2) / 2 - 0.5,
       Math.ceil(max * 2) / 2 + 0.5,

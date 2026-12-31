@@ -8,16 +8,26 @@ import {
   Group,
   Loader,
   Stack,
+  Text,
   useMantineTheme,
 } from "@mantine/core";
-import { LineChart } from "@mantine/charts";
+import { ChartTooltip, LineChart } from "@mantine/charts";
 import { useMediaQuery } from "@mantine/hooks";
 import fnv1a from "@sindresorhus/fnv1a";
+import type { TooltipPayloadEntry } from "recharts";
 import type { Measurement } from "../types/__generated__/graphql";
-import { DEFAULT_METRIC, METRICS, METRIC_ORDER } from "../lib/metrics";
+import {
+  DEFAULT_METRIC,
+  MAX_METRICS,
+  METRICS,
+  METRIC_ORDER,
+  parseMetrics,
+  toggleMetric,
+} from "../lib/metrics";
 import type { MetricKey } from "../lib/metrics";
 import { formatDate } from "../lib/time";
 import "@mantine/charts/styles.css";
+import classes from "../css/measurementchart.module.css";
 
 type SeriesPoint = {
   timestamp: number;
@@ -57,6 +67,10 @@ function normalizeMeasurements(measurements: Measurement[]): ChartDataByDevice {
   return result;
 }
 
+function seriesKey(device: string, metric: MetricKey): string {
+  return `${device}:${metric}`;
+}
+
 // mergeMetricSeries merges per-device series into a single array of chart data points,
 // grouping together timestamps that are within a given tolerance of each other as
 // a single point. That allows very slight differences in timestamp to be ignored
@@ -65,16 +79,18 @@ function normalizeMeasurements(measurements: Measurement[]): ChartDataByDevice {
 // All three of those belong to the logical 10:02:00 timestamp.
 function mergeMetricSeries(
   dataByDevice: ChartDataByDevice,
-  metric: MetricKey,
+  metrics: MetricKey[],
   presentDevices: string[],
   toleranceMs = 10_000,
 ) {
-  const points: Array<{ timestamp: number; device: string; value: number }> =
-    [];
+  const points: Array<{ timestamp: number; key: string; value: number }> = [];
 
   for (const device of presentDevices) {
-    for (const p of dataByDevice[device]?.[metric] ?? []) {
-      points.push({ timestamp: p.timestamp, device, value: p.value });
+    for (const metric of metrics) {
+      const key = seriesKey(device, metric);
+      for (const p of dataByDevice[device]?.[metric] ?? []) {
+        points.push({ timestamp: p.timestamp, key, value: p.value });
+      }
     }
   }
 
@@ -108,7 +124,7 @@ function mergeMetricSeries(
     const c = clusters.get(cid)!;
     c.sumTs += points[i].timestamp;
     c.count++;
-    c.values[points[i].device] = points[i].value;
+    c.values[points[i].key] = points[i].value;
   }
 
   return Array.from(clusters.values())
@@ -158,19 +174,20 @@ export function MeasurementChart({
 }): JSX.Element {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const requestedMetric = searchParams.get("metric");
-  const metric: MetricKey =
-    requestedMetric &&
-    (METRIC_ORDER as readonly string[]).includes(requestedMetric)
-      ? (requestedMetric as MetricKey)
-      : DEFAULT_METRIC;
+  const requestedMetrics = useMemo(
+    () => parseMetrics(searchParams.getAll("metric")),
+    [searchParams],
+  );
 
-  const setMetric = useCallback(
-    (m: MetricKey) => {
+  const setMetrics = useCallback(
+    (metrics: MetricKey[]) => {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          next.set("metric", m);
+          next.delete("metric");
+          for (const m of metrics) {
+            next.append("metric", m);
+          }
           return next;
         },
         { replace: true },
@@ -211,29 +228,71 @@ export function MeasurementChart({
       .sort((a, b) => METRIC_ORDER.indexOf(a) - METRIC_ORDER.indexOf(b));
   }, [dataByDevice]);
 
-  // Ensure the selected metric is a valid metric.
-  const validatedMetric = presentMetrics.includes(metric)
-    ? metric
-    : (presentMetrics[0] ?? DEFAULT_METRIC);
+  // Ensure the selected metrics are present in the data.
+  const selectedMetrics = useMemo(() => {
+    const valid = requestedMetrics
+      .filter((m) => presentMetrics.includes(m))
+      .slice(0, MAX_METRICS);
+    return valid.length > 0 ? valid : [presentMetrics[0] ?? DEFAULT_METRIC];
+  }, [requestedMetrics, presentMetrics]);
+  const [leftMetric, rightMetric] = selectedMetrics;
 
   const chartData = useMemo(
-    () => mergeMetricSeries(dataByDevice, validatedMetric, presentDevices),
-    [dataByDevice, validatedMetric, presentDevices],
+    () => mergeMetricSeries(dataByDevice, selectedMetrics, presentDevices),
+    [dataByDevice, selectedMetrics, presentDevices],
   );
 
   const series = useMemo(
     () =>
-      presentDevices.map((device) => ({
-        name: device,
-        dataKey: device,
-        color: colorForDevice(device),
-      })),
-    [presentDevices],
+      presentDevices.flatMap((device) =>
+        selectedMetrics.map((metric) => {
+          const isRight = metric === rightMetric;
+          return {
+            name: seriesKey(device, metric),
+            metric,
+            label:
+              selectedMetrics.length > 1
+                ? `${device} ${METRICS[metric].shortLabel}`
+                : device,
+            color: colorForDevice(device),
+            // Mantine's left axis has no ID.
+            yAxisId: isRight ? "right" : undefined,
+            strokeDasharray: isRight ? "5 5" : undefined,
+          };
+        }),
+      ),
+    [presentDevices, selectedMetrics, rightMetric],
   );
+
+  // Mantine's valueFormatter gets only the value, so format each tooltip entry
+  // here, where the series is known.
+  const formatTooltipEntry = (entry: TooltipPayloadEntry) => {
+    const name = String(entry.name);
+    const line = series.find((s) => s.name === name);
+    const value = entry.payload[name];
+    if (!line || typeof value !== "number") return entry;
+    return {
+      ...entry,
+      payload: {
+        ...entry.payload,
+        [name]: value.toFixed(METRICS[line.metric].decimals),
+      },
+    };
+  };
+
+  const axisProps = (metric: MetricKey) => ({
+    domain: METRICS[metric].yDomain,
+    allowDecimals: METRICS[metric].decimals > 0,
+    tickFormatter: (value: number) => value.toFixed(METRICS[metric].decimals),
+  });
+  const axisLabel = (metric: MetricKey) => {
+    const { shortLabel, unit } = METRICS[metric];
+    if (!rightMetric) return unit;
+    return unit ? `${shortLabel} (${unit})` : shortLabel;
+  };
 
   const theme = useMantineTheme();
   const isNarrow = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
-  const metricConfig = METRICS[validatedMetric];
   return (
     <Stack gap="md">
       {/* Metric selector */}
@@ -242,8 +301,9 @@ export function MeasurementChart({
           <Button
             key={k}
             size="xs"
-            variant={validatedMetric === k ? "filled" : "default"}
-            onClick={() => setMetric(k)}
+            variant={selectedMetrics.includes(k) ? "filled" : "default"}
+            aria-pressed={selectedMetrics.includes(k)}
+            onClick={() => setMetrics(toggleMetric(selectedMetrics, k))}
           >
             {isNarrow ? METRICS[k].shortLabel : METRICS[k].label}
           </Button>
@@ -269,6 +329,7 @@ export function MeasurementChart({
 
       <div style={{ position: "relative" }}>
         <LineChart
+          className={classes.chart}
           h={360}
           data={chartData}
           series={series}
@@ -279,24 +340,43 @@ export function MeasurementChart({
             domain: ["dataMin", "dataMax"],
             tickFormatter: formatTimeTick,
           }}
-          yAxisProps={{
-            domain: metricConfig.yDomain,
-          }}
-          yAxisLabel={metricConfig.unit}
-          valueFormatter={(value) => value.toFixed(metricConfig.decimals)}
+          yAxisProps={axisProps(leftMetric)}
+          yAxisLabel={axisLabel(leftMetric)}
+          withRightYAxis={rightMetric !== undefined}
+          rightYAxisProps={rightMetric && axisProps(rightMetric)}
+          rightYAxisLabel={rightMetric && axisLabel(rightMetric)}
           strokeWidth={2}
           withDots={false}
           curveType="monotone"
           withTooltip
           tooltipProps={{
-            labelFormatter: (value) =>
-              value != null ? formatDate(value as number) : "",
             cursor: { strokeDasharray: "3 3" },
+            content: ({
+              label,
+              payload,
+            }: {
+              label?: string | number;
+              payload?: readonly TooltipPayloadEntry[];
+            }) => (
+              <ChartTooltip
+                label={label != null ? formatDate(label as number) : ""}
+                payload={payload?.map(formatTooltipEntry)}
+                series={series}
+              />
+            ),
           }}
           withLegend
           legendProps={{
             verticalAlign: "bottom",
+            // Use Recharts' legend, which can draw solid and dashed lines.
+            content: undefined,
+            formatter: (name: string) => (
+              <Text span size="sm" c="var(--mantine-color-text)">
+                {series.find((s) => s.name === name)?.label}
+              </Text>
+            ),
           }}
+          lineProps={{ legendType: "plainline" }}
           withBrush
           brushProps={{
             tickFormatter: formatTimeTick,

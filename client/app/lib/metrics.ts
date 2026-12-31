@@ -15,6 +15,30 @@ export type MetricKey = (typeof METRIC_ORDER)[number];
 
 export const DEFAULT_METRIC: MetricKey = "temp";
 
+export const MAX_METRICS = 2;
+
+function isMetricKey(s: string): s is MetricKey {
+  return (METRIC_ORDER as readonly string[]).includes(s);
+}
+
+export function parseMetrics(values: string[]): MetricKey[] {
+  return [...new Set(values.filter(isMetricKey))];
+}
+
+// toggleMetric deselects a selected metric, unless it's the only one. Otherwise
+// it keeps the first metric and makes the new one the second.
+export function toggleMetric(
+  selected: MetricKey[],
+  metric: MetricKey,
+): MetricKey[] {
+  if (selected.includes(metric)) {
+    return selected.length === 1
+      ? selected
+      : selected.filter((m) => m !== metric);
+  }
+  return [selected[0], metric];
+}
+
 type CellRenderer = "number" | "aqiBadge";
 
 type AxisDomainFn = (

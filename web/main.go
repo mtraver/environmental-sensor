@@ -40,6 +40,9 @@ const (
 
 	awsRegionEnvVar = "AWS_REGION"
 
+	// influxDBEnabledEnvVar turns on publishing measurements to InfluxDB.
+	influxDBEnabledEnvVar = "INFLUXDB_ENABLED"
+
 	// debugServeClientEnvVar controls whether the client is served from the Go web server
 	// along with the backend. This is used for local development.
 	debugServeClientEnvVar = "DEBUG_SERVE_CLIENT"
@@ -92,7 +95,10 @@ func main() {
 		log.Fatalf("Failed to make datastore DB: %v", err)
 	}
 
-	influxDB := db.NewInfluxDB(envtools.MustGetenv("INFLUXDB_SERVER"), envtools.MustGetenv("INFLUXDB_TOKEN"), envtools.MustGetenv("INFLUXDB_ORG"), envtools.MustGetenv("INFLUXDB_BUCKET"))
+	var influxDB *db.InfluxDB
+	if envtools.IsTruthy(influxDBEnabledEnvVar) {
+		influxDB = db.NewInfluxDB(envtools.MustGetenv("INFLUXDB_SERVER"), envtools.MustGetenv("INFLUXDB_TOKEN"), envtools.MustGetenv("INFLUXDB_ORG"), envtools.MustGetenv("INFLUXDB_BUCKET"))
+	}
 
 	mux := http.NewServeMux()
 

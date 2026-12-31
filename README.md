@@ -158,6 +158,8 @@ TODO(mtraver) add descriptions of the env vars
 - `AWS_REGION`
 - `AWS_ROLE_ARN`
 - `IGNORED_DEVICES`
+- `INFLUXDB_ENABLED` (off by default; the other `INFLUXDB_*` variables are only
+  required when it is on)
 - `INFLUXDB_BUCKET`
 - `INFLUXDB_ORG`
 - `INFLUXDB_SERVER`

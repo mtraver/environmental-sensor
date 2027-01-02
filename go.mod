@@ -20,7 +20,7 @@ require (
 	github.com/maypok86/otter/v2 v2.4.0
 	github.com/mtraver/awsiotcore v0.0.0-20260721194309-2e4f4bb6b112
 	github.com/mtraver/envtools v0.0.0-20260504053214-7b571519c787
-	github.com/mtraver/gaelog v1.1.6
+	github.com/mtraver/gaelog v1.1.7
 	github.com/mtraver/sds011 v0.0.0-20221026204622-d61fb9543898
 	github.com/netresearch/go-cron v0.20.0
 	github.com/vektah/gqlparser/v2 v2.5.67
@@ -68,7 +68,7 @@ require (
 	github.com/gorilla/websocket v1.5.3 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
 	github.com/influxdata/line-protocol v0.0.0-20210922203350-b1ad95c89adf // indirect
-	github.com/oapi-codegen/runtime v1.11.0 // indirect
+	github.com/oapi-codegen/runtime v1.11.1 // indirect
 	github.com/sosodev/duration v1.4.0 // indirect
 	github.com/urfave/cli/v3 v3.14.0 // indirect
 	go.opencensus.io v0.24.0 // indirect

@@ -75,6 +75,20 @@ func (s *DeviceStore) Delete(ctx context.Context, id string) error {
 	return err
 }
 
+// Name returns the name of the device with the given ID.
+func (s *DeviceStore) Name(ctx context.Context, id string) (string, error) {
+	var d Device
+	err := s.client.Get(ctx, datastore.NameKey(deviceKind, id, nil), &d)
+	if errors.Is(err, datastore.ErrNoSuchEntity) {
+		return "", fmt.Errorf("%w: %q", ErrDeviceNotFound, id)
+	}
+	if err != nil {
+		return "", err
+	}
+
+	return d.Name, nil
+}
+
 // List returns all devices, ordered by name.
 func (s *DeviceStore) List(ctx context.Context) ([]Device, error) {
 	var devices []Device

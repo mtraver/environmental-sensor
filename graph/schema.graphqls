@@ -7,6 +7,8 @@ type Query {
 
 type Measurement {
   deviceId: String!
+  # The device's name, or its ID if it has no name.
+  deviceName: String!
   timestamp: DateTime!
   uploadTimestamp: DateTime!
 

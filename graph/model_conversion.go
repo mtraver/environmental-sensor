@@ -5,9 +5,10 @@ import (
 	"github.com/mtraver/environmental-sensor/measurement"
 )
 
-func storableMeasurementToGQLMeasurement(sm measurement.StorableMeasurement) *model.Measurement {
+func storableMeasurementToGQLMeasurement(sm measurement.StorableMeasurement, deviceName string) *model.Measurement {
 	return &model.Measurement{
 		DeviceID:        sm.DeviceID,
+		DeviceName:      deviceName,
 		Timestamp:       timeToGQLTimestamp(sm.Timestamp),
 		UploadTimestamp: timeToGQLTimestamp(sm.UploadTimestamp),
 		Temp:            float32PtrToFloat64Ptr(sm.Temp),

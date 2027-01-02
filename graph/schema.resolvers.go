@@ -40,10 +40,11 @@ func (r *queryResolver) Measurements(ctx context.Context, startTime string, endT
 	}
 
 	gqlMeasurements := []*model.Measurement{}
-	for _, ms := range measurements {
+	for id, ms := range measurements {
+		name := r.deviceName(ctx, id)
 		for _, m := range ms {
 			m.FillDerivedMetrics()
-			gqlMeasurements = append(gqlMeasurements, storableMeasurementToGQLMeasurement(m))
+			gqlMeasurements = append(gqlMeasurements, storableMeasurementToGQLMeasurement(m, name))
 		}
 	}
 
@@ -68,9 +69,9 @@ func (r *queryResolver) Latest(ctx context.Context) ([]*model.Measurement, error
 	}
 
 	gqlMeasurements := []*model.Measurement{}
-	for _, m := range latest {
+	for id, m := range latest {
 		m.FillDerivedMetrics()
-		gqlMeasurements = append(gqlMeasurements, storableMeasurementToGQLMeasurement(m))
+		gqlMeasurements = append(gqlMeasurements, storableMeasurementToGQLMeasurement(m, r.deviceName(ctx, id)))
 	}
 
 	return gqlMeasurements, nil

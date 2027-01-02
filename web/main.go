@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"html/template"
 	"log"
@@ -22,6 +23,9 @@ import (
 
 const (
 	datastoreKind = "measurement"
+
+	// deviceNameTTL is how long device names are cached.
+	deviceNameTTL = 10 * time.Minute
 
 	// A comma-separated string of device IDs to ignore. Incoming measurements
 	// will be checked for a device ID matching any of the strings specified in
@@ -95,6 +99,16 @@ func main() {
 		log.Fatalf("Failed to make datastore DB: %v", err)
 	}
 
+	deviceStore, err := db.NewDeviceStore(context.Background(), projectID)
+	if err != nil {
+		log.Fatalf("Failed to make device store: %v", err)
+	}
+
+	namer, err := db.NewCachedNamer(deviceStore, deviceNameTTL)
+	if err != nil {
+		log.Fatalf("Failed to make device namer: %v", err)
+	}
+
 	var influxDB *db.InfluxDB
 	if envtools.IsTruthy(influxDBEnabledEnvVar) {
 		influxDB = db.NewInfluxDB(envtools.MustGetenv("INFLUXDB_SERVER"), envtools.MustGetenv("INFLUXDB_TOKEN"), envtools.MustGetenv("INFLUXDB_ORG"), envtools.MustGetenv("INFLUXDB_BUCKET"))
@@ -117,6 +131,7 @@ func main() {
 
 	gqlHandler := graphQLHandler(&graph.Resolver{
 		Database:       database,
+		Namer:          namer,
 		AWSRegion:      envtools.MustGetenv(awsRegionEnvVar),
 		AWSRoleARN:     roleARN,
 		IgnoredDevices: ignoredDevices,

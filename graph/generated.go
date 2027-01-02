@@ -39,6 +39,7 @@ type ComplexityRoot struct {
 		Aqi             func(childComplexity int) int
 		Co2             func(childComplexity int) int
 		DeviceID        func(childComplexity int) int
+		DeviceName      func(childComplexity int) int
 		Hcho            func(childComplexity int) int
 		NoxIndex        func(childComplexity int) int
 		Pm1             func(childComplexity int) int
@@ -103,6 +104,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Measurement.DeviceID(childComplexity), true
+	case "Measurement.deviceName":
+		if e.ComplexityRoot.Measurement.DeviceName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Measurement.DeviceName(childComplexity), true
 	case "Measurement.hcho":
 		if e.ComplexityRoot.Measurement.Hcho == nil {
 			break
@@ -280,6 +287,8 @@ func (ec *executionContext) childFields_Measurement(ctx context.Context, field g
 	switch field.Name {
 	case "deviceId":
 		return ec.fieldContext_Measurement_deviceId(ctx, field)
+	case "deviceName":
+		return ec.fieldContext_Measurement_deviceName(ctx, field)
 	case "timestamp":
 		return ec.fieldContext_Measurement_timestamp(ctx, field)
 	case "uploadTimestamp":
@@ -556,6 +565,29 @@ func (ec *executionContext) _Measurement_deviceId(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_Measurement_deviceId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Measurement", field, false, false, "String")
+}
+
+func (ec *executionContext) _Measurement_deviceName(ctx context.Context, field graphql.CollectedField, obj *model.Measurement) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Measurement_deviceName(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DeviceName, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Measurement_deviceName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Measurement", field, false, false, "String")
 }
 
@@ -2104,6 +2136,11 @@ func (ec *executionContext) _Measurement(ctx context.Context, sel ast.SelectionS
 			out.Values[i] = graphql.MarshalString("Measurement")
 		case "deviceId":
 			out.Values[i] = ec._Measurement_deviceId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deviceName":
+			out.Values[i] = ec._Measurement_deviceName(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

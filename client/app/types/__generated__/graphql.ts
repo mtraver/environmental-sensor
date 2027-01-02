@@ -19,6 +19,7 @@ export type Measurement = {
   aqi: Maybe<Scalars['Float']['output']>;
   co2: Maybe<Scalars['Float']['output']>;
   deviceId: Scalars['String']['output'];
+  deviceName: Scalars['String']['output'];
   hcho: Maybe<Scalars['Float']['output']>;
   noxIndex: Maybe<Scalars['Float']['output']>;
   pm1: Maybe<Scalars['Float']['output']>;

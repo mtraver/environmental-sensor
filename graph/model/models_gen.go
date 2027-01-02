@@ -4,6 +4,7 @@ package model
 
 type Measurement struct {
 	DeviceID        string   `json:"deviceId"`
+	DeviceName      string   `json:"deviceName"`
 	Timestamp       string   `json:"timestamp"`
 	UploadTimestamp string   `json:"uploadTimestamp"`
 	Temp            *float64 `json:"temp,omitempty"`

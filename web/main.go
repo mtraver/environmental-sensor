@@ -145,6 +145,7 @@ func main() {
 	mux.Handle("/debug/uploadz", uploadzHandler{
 		DelayedUploadsDur: 48 * time.Hour,
 		Database:          database,
+		DisplayNamer:      namer,
 		Template:          templates,
 	})
 

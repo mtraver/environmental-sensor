@@ -89,10 +89,10 @@ func main() {
 
 	fmt.Println("Calling GetLatest")
 	fmt.Println("-----------------")
-	for _, d := range devices.DeviceId {
-		m, err := latest(ctx, client, d)
+	for _, d := range devices.GetDevices() {
+		m, err := latest(ctx, client, d.GetId())
 		if err != nil {
-			fmt.Printf("Failed to GetLatest for %q: %v", d, err)
+			fmt.Printf("Failed to GetLatest for %q: %v", d.GetId(), err)
 		}
 		fmt.Printf("%v\n", m)
 	}

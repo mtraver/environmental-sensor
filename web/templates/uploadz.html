@@ -19,7 +19,7 @@
       <ul>
         {{ range $deviceID, $measurements := .DelayedMeasurements }}
           <li>
-            {{ $deviceID }}
+            {{ index $.DeviceNames $deviceID }} ({{ $deviceID }})
             <ol>
               {{ range $m := $measurements }}
                 <li>{{ $m }}</li>

@@ -167,16 +167,69 @@ func (x *Measurement) GetUploadTimestamp() *timestamppb.Timestamp {
 	return nil
 }
 
+type Device struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// The device's name, or its ID if it has no name.
+	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Device) Reset() {
+	*x = Device{}
+	mi := &file_measurement_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Device) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Device) ProtoMessage() {}
+
+func (x *Device) ProtoReflect() protoreflect.Message {
+	mi := &file_measurement_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Device.ProtoReflect.Descriptor instead.
+func (*Device) Descriptor() ([]byte, []int) {
+	return file_measurement_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Device) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Device) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 type GetDevicesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	DeviceId      []string               `protobuf:"bytes,1,rep,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	Devices       []*Device              `protobuf:"bytes,2,rep,name=devices,proto3" json:"devices,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetDevicesResponse) Reset() {
 	*x = GetDevicesResponse{}
-	mi := &file_measurement_proto_msgTypes[1]
+	mi := &file_measurement_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -188,7 +241,7 @@ func (x *GetDevicesResponse) String() string {
 func (*GetDevicesResponse) ProtoMessage() {}
 
 func (x *GetDevicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_measurement_proto_msgTypes[1]
+	mi := &file_measurement_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -201,12 +254,12 @@ func (x *GetDevicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDevicesResponse.ProtoReflect.Descriptor instead.
 func (*GetDevicesResponse) Descriptor() ([]byte, []int) {
-	return file_measurement_proto_rawDescGZIP(), []int{1}
+	return file_measurement_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *GetDevicesResponse) GetDeviceId() []string {
+func (x *GetDevicesResponse) GetDevices() []*Device {
 	if x != nil {
-		return x.DeviceId
+		return x.Devices
 	}
 	return nil
 }
@@ -220,7 +273,7 @@ type GetLatestRequest struct {
 
 func (x *GetLatestRequest) Reset() {
 	*x = GetLatestRequest{}
-	mi := &file_measurement_proto_msgTypes[2]
+	mi := &file_measurement_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -232,7 +285,7 @@ func (x *GetLatestRequest) String() string {
 func (*GetLatestRequest) ProtoMessage() {}
 
 func (x *GetLatestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_measurement_proto_msgTypes[2]
+	mi := &file_measurement_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -245,7 +298,7 @@ func (x *GetLatestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLatestRequest.ProtoReflect.Descriptor instead.
 func (*GetLatestRequest) Descriptor() ([]byte, []int) {
-	return file_measurement_proto_rawDescGZIP(), []int{2}
+	return file_measurement_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetLatestRequest) GetDeviceId() string {
@@ -274,9 +327,12 @@ const file_measurement_proto_rawDesc = "" +
 	"\tnox_index\x18\v \x01(\v2\x1b.google.protobuf.FloatValueR\bnoxIndex\x12/\n" +
 	"\x04hcho\x18\f \x01(\v2\x1b.google.protobuf.FloatValueR\x04hcho\x12-\n" +
 	"\x03co2\x18\r \x01(\v2\x1b.google.protobuf.FloatValueR\x03co2\x12E\n" +
-	"\x10upload_timestamp\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x0fuploadTimestamp\"1\n" +
-	"\x12GetDevicesResponse\x12\x1b\n" +
-	"\tdevice_id\x18\x01 \x03(\tR\bdeviceId\"/\n" +
+	"\x10upload_timestamp\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x0fuploadTimestamp\",\n" +
+	"\x06Device\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"T\n" +
+	"\x12GetDevicesResponse\x12-\n" +
+	"\adevices\x18\x02 \x03(\v2\x13.measurement.DeviceR\adevicesJ\x04\b\x01\x10\x02R\tdevice_id\"/\n" +
 	"\x10GetLatestRequest\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId2\xa5\x01\n" +
 	"\x12MeasurementService\x12G\n" +
@@ -296,37 +352,39 @@ func file_measurement_proto_rawDescGZIP() []byte {
 	return file_measurement_proto_rawDescData
 }
 
-var file_measurement_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_measurement_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_measurement_proto_goTypes = []any{
 	(*Measurement)(nil),           // 0: measurement.Measurement
-	(*GetDevicesResponse)(nil),    // 1: measurement.GetDevicesResponse
-	(*GetLatestRequest)(nil),      // 2: measurement.GetLatestRequest
-	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
-	(*wrapperspb.FloatValue)(nil), // 4: google.protobuf.FloatValue
-	(*emptypb.Empty)(nil),         // 5: google.protobuf.Empty
+	(*Device)(nil),                // 1: measurement.Device
+	(*GetDevicesResponse)(nil),    // 2: measurement.GetDevicesResponse
+	(*GetLatestRequest)(nil),      // 3: measurement.GetLatestRequest
+	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
+	(*wrapperspb.FloatValue)(nil), // 5: google.protobuf.FloatValue
+	(*emptypb.Empty)(nil),         // 6: google.protobuf.Empty
 }
 var file_measurement_proto_depIdxs = []int32{
-	3,  // 0: measurement.Measurement.timestamp:type_name -> google.protobuf.Timestamp
-	4,  // 1: measurement.Measurement.temp:type_name -> google.protobuf.FloatValue
-	4,  // 2: measurement.Measurement.pm1:type_name -> google.protobuf.FloatValue
-	4,  // 3: measurement.Measurement.pm25:type_name -> google.protobuf.FloatValue
-	4,  // 4: measurement.Measurement.pm4:type_name -> google.protobuf.FloatValue
-	4,  // 5: measurement.Measurement.pm10:type_name -> google.protobuf.FloatValue
-	4,  // 6: measurement.Measurement.rh:type_name -> google.protobuf.FloatValue
-	4,  // 7: measurement.Measurement.voc_index:type_name -> google.protobuf.FloatValue
-	4,  // 8: measurement.Measurement.nox_index:type_name -> google.protobuf.FloatValue
-	4,  // 9: measurement.Measurement.hcho:type_name -> google.protobuf.FloatValue
-	4,  // 10: measurement.Measurement.co2:type_name -> google.protobuf.FloatValue
-	3,  // 11: measurement.Measurement.upload_timestamp:type_name -> google.protobuf.Timestamp
-	5,  // 12: measurement.MeasurementService.GetDevices:input_type -> google.protobuf.Empty
-	2,  // 13: measurement.MeasurementService.GetLatest:input_type -> measurement.GetLatestRequest
-	1,  // 14: measurement.MeasurementService.GetDevices:output_type -> measurement.GetDevicesResponse
-	0,  // 15: measurement.MeasurementService.GetLatest:output_type -> measurement.Measurement
-	14, // [14:16] is the sub-list for method output_type
-	12, // [12:14] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	4,  // 0: measurement.Measurement.timestamp:type_name -> google.protobuf.Timestamp
+	5,  // 1: measurement.Measurement.temp:type_name -> google.protobuf.FloatValue
+	5,  // 2: measurement.Measurement.pm1:type_name -> google.protobuf.FloatValue
+	5,  // 3: measurement.Measurement.pm25:type_name -> google.protobuf.FloatValue
+	5,  // 4: measurement.Measurement.pm4:type_name -> google.protobuf.FloatValue
+	5,  // 5: measurement.Measurement.pm10:type_name -> google.protobuf.FloatValue
+	5,  // 6: measurement.Measurement.rh:type_name -> google.protobuf.FloatValue
+	5,  // 7: measurement.Measurement.voc_index:type_name -> google.protobuf.FloatValue
+	5,  // 8: measurement.Measurement.nox_index:type_name -> google.protobuf.FloatValue
+	5,  // 9: measurement.Measurement.hcho:type_name -> google.protobuf.FloatValue
+	5,  // 10: measurement.Measurement.co2:type_name -> google.protobuf.FloatValue
+	4,  // 11: measurement.Measurement.upload_timestamp:type_name -> google.protobuf.Timestamp
+	1,  // 12: measurement.GetDevicesResponse.devices:type_name -> measurement.Device
+	6,  // 13: measurement.MeasurementService.GetDevices:input_type -> google.protobuf.Empty
+	3,  // 14: measurement.MeasurementService.GetLatest:input_type -> measurement.GetLatestRequest
+	2,  // 15: measurement.MeasurementService.GetDevices:output_type -> measurement.GetDevicesResponse
+	0,  // 16: measurement.MeasurementService.GetLatest:output_type -> measurement.Measurement
+	15, // [15:17] is the sub-list for method output_type
+	13, // [13:15] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_measurement_proto_init() }
@@ -340,7 +398,7 @@ func file_measurement_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_measurement_proto_rawDesc), len(file_measurement_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

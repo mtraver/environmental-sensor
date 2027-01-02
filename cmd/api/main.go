@@ -8,6 +8,7 @@ import (
 	"log"
 	"net"
 	"os"
+	"time"
 
 	"cloud.google.com/go/compute/metadata"
 	"github.com/mtraver/environmental-sensor/device"
@@ -21,6 +22,9 @@ import (
 
 const (
 	datastoreKind = "measurement"
+
+	// deviceNameTTL is how long device names are cached.
+	deviceNameTTL = 10 * time.Minute
 
 	// awsRoleARNEnvVar is the name of the env var that should contain the ARN of the
 	// AWS role that we'll assume and use to authenticate with AWS IoT to fetch the
@@ -38,12 +42,17 @@ type Database interface {
 	Latest(ctx context.Context, deviceIDs []string) (map[string]measurement.StorableMeasurement, error)
 }
 
+type DisplayNamer interface {
+	DisplayNames(ctx context.Context, ids []string) (map[string]string, error)
+}
+
 type apiServer struct {
 	mpb.UnimplementedMeasurementServiceServer
-	projectID  string
-	awsRoleARN string
-	awsRegion  string
-	database   Database
+	projectID    string
+	awsRoleARN   string
+	awsRegion    string
+	database     Database
+	displayNamer DisplayNamer
 }
 
 func (s *apiServer) GetDevices(ctx context.Context, in *emptypb.Empty) (*mpb.GetDevicesResponse, error) {
@@ -52,8 +61,18 @@ func (s *apiServer) GetDevices(ctx context.Context, in *emptypb.Empty) (*mpb.Get
 		return nil, err
 	}
 
+	names, err := s.displayNamer.DisplayNames(ctx, deviceIDs)
+	if err != nil {
+		log.Printf("Failed to get device names: %v", err)
+	}
+
+	devices := make([]*mpb.Device, len(deviceIDs))
+	for i, id := range deviceIDs {
+		devices[i] = &mpb.Device{Id: id, Name: names[id]}
+	}
+
 	return &mpb.GetDevicesResponse{
-		DeviceId: deviceIDs,
+		Devices: devices,
 	}, nil
 }
 
@@ -114,6 +133,16 @@ func main() {
 		log.Fatalf("Failed to make datastore DB: %v", err)
 	}
 
+	deviceStore, err := db.NewDeviceStore(context.Background(), projectID)
+	if err != nil {
+		log.Fatalf("Failed to make device store: %v", err)
+	}
+
+	namer, err := db.NewCachedNamer(deviceStore, deviceNameTTL)
+	if err != nil {
+		log.Fatalf("Failed to make device namer: %v", err)
+	}
+
 	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", port))
 	if err != nil {
 		log.Fatalf("Failed to listen: %v", err)
@@ -121,10 +150,11 @@ func main() {
 
 	grpcServer := grpc.NewServer()
 	mpb.RegisterMeasurementServiceServer(grpcServer, &apiServer{
-		projectID:  projectID,
-		awsRoleARN: roleARN,
-		awsRegion:  envtools.MustGetenv(awsRegionEnvVar),
-		database:   database,
+		projectID:    projectID,
+		awsRoleARN:   roleARN,
+		awsRegion:    envtools.MustGetenv(awsRegionEnvVar),
+		database:     database,
+		displayNamer: namer,
 	})
 
 	log.Printf("gRPC server listening on port %d", port)

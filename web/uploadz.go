@@ -1,8 +1,11 @@
 package main
 
 import (
+	"context"
 	"html/template"
+	"maps"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/mtraver/gaelog"
@@ -11,11 +14,16 @@ import (
 	"github.com/mtraver/environmental-sensor/measurement"
 )
 
+type deviceDisplayNamer interface {
+	DisplayNames(ctx context.Context, ids []string) (map[string]string, error)
+}
+
 // uploadzHandler renders a page displaying data about delayed data uploads from devices.
 type uploadzHandler struct {
 	// Display delayed uploads up to this duration old.
 	DelayedUploadsDur time.Duration
 	Database          database.Database
+	DisplayNamer      deviceDisplayNamer
 	Template          *template.Template
 }
 
@@ -35,15 +43,22 @@ func (h uploadzHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		total += len(m)
 	}
 
+	names, nameErr := h.DisplayNamer.DisplayNames(ctx, slices.Collect(maps.Keys(measurements)))
+	if nameErr != nil {
+		gaelog.Errorf(ctx, "Error fetching device names: %v", nameErr)
+	}
+
 	data := struct {
 		DelayedUploadsDur   time.Duration
 		DelayedMeasurements map[string][]measurement.StorableMeasurement
 		DelayedTotal        int
+		DeviceNames         map[string]string
 		Error               error
 	}{
 		DelayedUploadsDur:   h.DelayedUploadsDur,
 		DelayedMeasurements: measurements,
 		DelayedTotal:        total,
+		DeviceNames:         names,
 		Error:               err,
 	}
 

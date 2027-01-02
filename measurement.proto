@@ -32,8 +32,17 @@ service MeasurementService {
   rpc GetLatest(GetLatestRequest) returns (Measurement) {}
 }
 
+message Device {
+  string id = 1;
+  // The device's name, or its ID if it has no name.
+  string name = 2;
+}
+
 message GetDevicesResponse {
-  repeated string device_id = 1;
+  reserved 1;
+  reserved "device_id";
+
+  repeated Device devices = 2;
 }
 
 message GetLatestRequest {

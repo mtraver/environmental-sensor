@@ -1,8 +1,10 @@
 package db
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/maypok86/otter/v2"
@@ -44,4 +46,21 @@ func NewCachedNamer(source namer, ttl time.Duration) (*CachedNamer, error) {
 // Name returns the name of the device, or the empty string if it has none.
 func (n *CachedNamer) Name(ctx context.Context, id string) (string, error) {
 	return n.cache.Get(ctx, id, n.load)
+}
+
+// DisplayNames returns a name to display for each device ID, falling back to the
+// ID itself for devices that have no name or whose name can't be looked up. The
+// returned map is complete even if an error is also returned.
+func (n *CachedNamer) DisplayNames(ctx context.Context, ids []string) (map[string]string, error) {
+	names := make(map[string]string, len(ids))
+	var errs []error
+	for _, id := range ids {
+		name, err := n.Name(ctx, id)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("failed to get name of device %q: %w", id, err))
+		}
+		names[id] = cmp.Or(name, id)
+	}
+
+	return names, errors.Join(errs...)
 }

@@ -24,6 +24,7 @@ func TestValidate(t *testing.T) {
 		wantErr bool
 	}{
 		{"valid", "foo+.%~_-0123", false},
+		{"valid_uuid", "7c9e6679-7425-40de-944b-e07fc1f90ae7", false},
 		{"empty", "", true},
 		{"short", "a", true},
 		{"non_alpha_short", "7abcd", true},

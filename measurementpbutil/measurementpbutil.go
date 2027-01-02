@@ -14,7 +14,11 @@ import (
 )
 
 var (
+	// TODO(mtraver) remove when device UUID migration is complete
 	deviceIDRegex = regexp.MustCompile(`^[a-z][a-z0-9+.%~_-]{2,254}$`)
+
+	// uuidRegex matches lowercase UUIDs.
+	uuidRegex = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 )
 
 func String(m *mpb.Measurement) string {
@@ -78,7 +82,8 @@ func Validate(m *mpb.Measurement) error {
 		return fmt.Errorf("measurementpbutil: device_id is required")
 	}
 
-	if !deviceIDRegex.MatchString(m.GetDeviceId()) {
+	// TODO(mtraver) remove deviceIDRegex validation when device UUID migration is complete
+	if id := m.GetDeviceId(); !deviceIDRegex.MatchString(id) && !uuidRegex.MatchString(id) {
 		return fmt.Errorf("measurementpbutil: device_id failed validation: %q", m.GetDeviceId())
 	}
 

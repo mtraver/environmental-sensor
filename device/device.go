@@ -7,11 +7,12 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	awsiot "github.com/aws/aws-sdk-go-v2/service/iot"
+	"github.com/aws/aws-sdk-go-v2/service/iot/types"
 	fedident "github.com/mtraver/environmental-sensor/federatedidentity"
 )
 
 // GetDevicesAWS gets all devices (called "things" in AWS IoT Core).
-func GetDevicesAWS(ctx context.Context, roleARN, region string) (*awsiot.ListThingsOutput, error) {
+func GetDevicesAWS(ctx context.Context, roleARN, region string) ([]types.ThingAttribute, error) {
 	var cfg aws.Config
 
 	// If we're on GCE, assume AWS role and fetch credentials.
@@ -34,8 +35,24 @@ func GetDevicesAWS(ctx context.Context, roleARN, region string) (*awsiot.ListThi
 		}
 	}
 
-	client := awsiot.NewFromConfig(cfg)
-	return client.ListThings(ctx, &awsiot.ListThingsInput{})
+	return listThings(ctx, awsiot.NewFromConfig(cfg))
+}
+
+// listThings fetches all AWS IOT Core "things".
+func listThings(ctx context.Context, client awsiot.ListThingsAPIClient) ([]types.ThingAttribute, error) {
+	var things []types.ThingAttribute
+
+	paginator := awsiot.NewListThingsPaginator(client, &awsiot.ListThingsInput{})
+	for paginator.HasMorePages() {
+		page, err := paginator.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		things = append(things, page.Things...)
+	}
+
+	return things, nil
 }
 
 // GetDeviceIDsAWS gets the IDs of all devices (called "things" in AWS IoT Core).
@@ -45,9 +62,9 @@ func GetDeviceIDsAWS(ctx context.Context, roleARN, region string) ([]string, err
 		return []string{}, err
 	}
 
-	ids := make([]string, len(things.Things))
-	for i, t := range things.Things {
-		ids[i] = *t.ThingName
+	ids := make([]string, len(things))
+	for i, t := range things {
+		ids[i] = aws.ToString(t.ThingName)
 	}
 
 	return ids, nil

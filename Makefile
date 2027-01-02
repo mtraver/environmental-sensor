@@ -14,7 +14,7 @@ OUT_DIR := out
 
 MAKEFILE_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
-all: iotcorelogger lambda readtemp api apiclient
+all: iotcorelogger lambda readtemp api apiclient devicectl
 
 .PHONY: iotcorelogger
 iotcorelogger: proto
@@ -39,6 +39,10 @@ lambda:
 
 .PHONY: apiclient
 apiclient:
+	$(BUILD) -o $(OUT_DIR)/$@ ./cmd/$@
+
+.PHONY: devicectl
+devicectl:
 	$(BUILD) -o $(OUT_DIR)/$@ ./cmd/$@
 
 api-image: check-env

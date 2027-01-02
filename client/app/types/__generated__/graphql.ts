@@ -45,7 +45,7 @@ export type QueryMeasurementsArgs = {
   startTime: Scalars['DateTime']['input'];
 };
 
-export type MeasurementFieldsFragment = { __typename: 'Measurement', deviceId: string, timestamp: string, uploadTimestamp: string, temp: number | null, pm1: number | null, pm25: number | null, pm4: number | null, pm10: number | null, aqi: number | null, rh: number | null, co2: number | null, vocIndex: number | null, noxIndex: number | null, hcho: number | null };
+export type MeasurementFieldsFragment = { __typename: 'Measurement', deviceId: string, deviceName: string, timestamp: string, uploadTimestamp: string, temp: number | null, pm1: number | null, pm25: number | null, pm4: number | null, pm10: number | null, aqi: number | null, rh: number | null, co2: number | null, vocIndex: number | null, noxIndex: number | null, hcho: number | null };
 
 export type GetMeasurementsQueryVariables = Exact<{
   startTime: string;
@@ -53,9 +53,9 @@ export type GetMeasurementsQueryVariables = Exact<{
 }>;
 
 
-export type GetMeasurementsQuery = { measurements: Array<{ __typename: 'Measurement', deviceId: string, timestamp: string, uploadTimestamp: string, temp: number | null, pm1: number | null, pm25: number | null, pm4: number | null, pm10: number | null, aqi: number | null, rh: number | null, co2: number | null, vocIndex: number | null, noxIndex: number | null, hcho: number | null }> };
+export type GetMeasurementsQuery = { measurements: Array<{ __typename: 'Measurement', deviceId: string, deviceName: string, timestamp: string, uploadTimestamp: string, temp: number | null, pm1: number | null, pm25: number | null, pm4: number | null, pm10: number | null, aqi: number | null, rh: number | null, co2: number | null, vocIndex: number | null, noxIndex: number | null, hcho: number | null }> };
 
 export type LatestQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type LatestQuery = { latest: Array<{ __typename: 'Measurement', deviceId: string, timestamp: string, uploadTimestamp: string, temp: number | null, pm1: number | null, pm25: number | null, pm4: number | null, pm10: number | null, aqi: number | null, rh: number | null, co2: number | null, vocIndex: number | null, noxIndex: number | null, hcho: number | null }> };
+export type LatestQuery = { latest: Array<{ __typename: 'Measurement', deviceId: string, deviceName: string, timestamp: string, uploadTimestamp: string, temp: number | null, pm1: number | null, pm25: number | null, pm4: number | null, pm10: number | null, aqi: number | null, rh: number | null, co2: number | null, vocIndex: number | null, noxIndex: number | null, hcho: number | null }> };

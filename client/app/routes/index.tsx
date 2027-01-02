@@ -31,6 +31,7 @@ import { TimeRangeSelector } from "../components/timerangeselector";
 const MEASUREMENT_FIELDS: TypedDocumentNode<MeasurementFieldsFragment> = gql`
   fragment MeasurementFields on Measurement {
     deviceId
+    deviceName
     timestamp
     uploadTimestamp
     temp

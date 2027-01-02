@@ -198,9 +198,19 @@ export function MeasurementChart({
 
   const dataByDevice = useMeasurements(measurements);
 
+  const deviceNames = useMemo(
+    () =>
+      Object.fromEntries(measurements.map((m) => [m.deviceId, m.deviceName])),
+    [measurements],
+  );
+
+  // Device IDs, ordered by name.
   const devices = useMemo(
-    () => Object.keys(dataByDevice).sort(),
-    [dataByDevice],
+    () =>
+      Object.keys(dataByDevice).sort((a, b) =>
+        deviceNames[a].localeCompare(deviceNames[b]),
+      ),
+    [dataByDevice, deviceNames],
   );
 
   const [presentDevices, setPresentDevices] = useState<string[]>([]);
@@ -244,24 +254,27 @@ export function MeasurementChart({
 
   const series = useMemo(
     () =>
-      presentDevices.flatMap((device) =>
-        selectedMetrics.map((metric) => {
-          const isRight = metric === rightMetric;
-          return {
-            name: seriesKey(device, metric),
-            metric,
-            label:
-              selectedMetrics.length > 1
-                ? `${device} ${METRICS[metric].shortLabel}`
-                : device,
-            color: colorForDevice(device),
-            // Mantine's left axis has no ID.
-            yAxisId: isRight ? "right" : undefined,
-            strokeDasharray: isRight ? "5 5" : undefined,
-          };
-        }),
-      ),
-    [presentDevices, selectedMetrics, rightMetric],
+      // Filter the sorted list so that toggling a device doesn't reorder lines.
+      devices
+        .filter((d) => presentDevices.includes(d))
+        .flatMap((device) =>
+          selectedMetrics.map((metric) => {
+            const isRight = metric === rightMetric;
+            return {
+              name: seriesKey(device, metric),
+              metric,
+              label:
+                selectedMetrics.length > 1
+                  ? `${deviceNames[device]} ${METRICS[metric].shortLabel}`
+                  : deviceNames[device],
+              color: colorForDevice(device),
+              // Mantine's left axis has no ID.
+              yAxisId: isRight ? "right" : undefined,
+              strokeDasharray: isRight ? "5 5" : undefined,
+            };
+          }),
+        ),
+    [devices, deviceNames, presentDevices, selectedMetrics, rightMetric],
   );
 
   // Mantine's valueFormatter gets only the value, so format each tooltip entry
@@ -279,6 +292,15 @@ export function MeasurementChart({
       },
     };
   };
+
+  // Recharts sorts the legend and tooltip by series key by default, which would
+  // order devices by ID. Use the order of the series instead.
+  const seriesOrder = useMemo(
+    () => new Map<unknown, number>(series.map((s, i) => [s.name, i])),
+    [series],
+  );
+  const seriesIndex = (item: { dataKey?: unknown }) =>
+    seriesOrder.get(item.dataKey) ?? -1;
 
   const axisProps = (metric: MetricKey) => ({
     domain: METRICS[metric].yDomain,
@@ -315,7 +337,7 @@ export function MeasurementChart({
         {devices.map((device) => (
           <Checkbox
             key={device}
-            label={device}
+            label={deviceNames[device]}
             checked={presentDevices.includes(device)}
             onChange={(e) => {
               const checked = e.currentTarget.checked;
@@ -351,6 +373,7 @@ export function MeasurementChart({
           withTooltip
           tooltipProps={{
             cursor: { strokeDasharray: "3 3" },
+            itemSorter: seriesIndex,
             content: ({
               label,
               payload,
@@ -370,6 +393,7 @@ export function MeasurementChart({
             verticalAlign: "bottom",
             // Use Recharts' legend, which can draw solid and dashed lines.
             content: undefined,
+            itemSorter: seriesIndex,
             formatter: (name: string) => (
               <Text span size="sm" c="var(--mantine-color-text)">
                 {series.find((s) => s.name === name)?.label}

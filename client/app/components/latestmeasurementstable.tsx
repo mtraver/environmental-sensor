@@ -9,17 +9,17 @@ import { useRelativeTime } from "../lib/time";
 import classes from "../css/latestmeasurementstable.module.css";
 
 function DeviceCell({
-  deviceId,
+  deviceName,
   timestamp,
 }: {
-  deviceId: string;
+  deviceName: string;
   timestamp: string;
 }): JSX.Element {
   const relativeTime = useRelativeTime(timestamp);
   return (
     <Table.Td className={classes.stickyColumn} style={{ whiteSpace: "nowrap" }}>
       <Text size="sm" fw={500}>
-        {deviceId}
+        {deviceName}
       </Text>
       <Text size="xs" c="dimmed">
         {relativeTime}
@@ -79,7 +79,9 @@ export function LatestMeasurementsTable({
 }: LatestTableProps): JSX.Element {
   const rows = useMemo(
     () =>
-      [...measurements].sort((a, b) => a.deviceId.localeCompare(b.deviceId)),
+      [...measurements].sort((a, b) =>
+        a.deviceName.localeCompare(b.deviceName),
+      ),
     [measurements],
   );
 
@@ -111,7 +113,10 @@ export function LatestMeasurementsTable({
           <Table.Tbody>
             {rows.map((row) => (
               <Table.Tr key={row.deviceId}>
-                <DeviceCell deviceId={row.deviceId} timestamp={row.timestamp} />
+                <DeviceCell
+                  deviceName={row.deviceName}
+                  timestamp={row.timestamp}
+                />
                 {presentMetrics.map((m) => (
                   <MetricCell key={m} metric={m} measurement={row} />
                 ))}
